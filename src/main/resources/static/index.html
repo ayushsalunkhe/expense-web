@@ -73,6 +73,12 @@ h1 { font: 700 26px/1.2 var(--display); margin: 0 0 12px; }
 .facts dt { color: var(--thread); }
 .facts dd { margin: 0; font: 700 24px/1.2 var(--display); }
 
+.cover-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 18px; }
+.cover-top a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 2px solid var(--thread); border-radius: 5px; color: #fff; font-weight: 700; text-decoration: none; }
+.cover-top a:hover { background: var(--cloth-dark); }
+.cover-top a:focus-visible { outline-color: #fff; }
+.cover-top + .cover-grid { padding-top: 20px; }
+
 /* ---------- 3. ADD FORM AND CATEGORY BARS ---------- */
 .top-row {
     display: grid;
@@ -193,6 +199,10 @@ input, select {
 
 <header class="cover">
     <div class="stitch"></div><div class="stitch"></div>
+    <div class="wrap cover-top">
+        <span id="who"></span>
+        <a id="login-link" href="/login">Log in</a>
+    </div>
     <div class="wrap cover-grid">
         <div>
             <h1>Ayush’s Khata</h1>
@@ -211,7 +221,8 @@ input, select {
     <div class="top-row">
         <section class="panel">
             <h2>Add an expense</h2>
-            <form id="form">
+            <p id="visitor-note" hidden>You’re viewing as a visitor. Only the owner can add or delete expenses.</p>
+            <form id="form" hidden>
                 <div class="fields">
                     <label class="wide">Item
                         <input name="name" required maxlength="60" autocomplete="off">
@@ -266,11 +277,15 @@ const rupees = n => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2
 let all = [];             // every expense, from /expenses
 let category = "";        // the selected category, empty means all
 let newest = 0;           // number of the parchi that was just added
+let user = "";            // the logged-in name, empty means visitor
 let latestSearch = 0;     // so a slow old search can't replace a newer one
 
 // ---------- 2. TALK TO YOUR JAVA CODE ----------
 async function load() {
     try {
+        const me = await fetch("/me");                    // runs me(principal)
+        user = me.ok ? await me.text() : "";
+        drawUser();
         const answer = await fetch("/expenses");          // runs allExpenses()
         if (!answer.ok) throw new Error();
         all = await answer.json();
@@ -289,8 +304,12 @@ async function load() {
 
 async function send(method, url, body, missing) {
     try {
-        const answer = await fetch(url, { method, body });
+        const answer = await fetch(url, { method, body, headers: { "X-XSRF-TOKEN": csrfToken() } });
         const text = await answer.text();
+        if (answer.redirected || answer.status === 401 || answer.status === 403) {
+            say("Your login has ended. Log in again to make changes.", true);
+            return false;
+        }
         if (answer.ok) { say(text); return true; }
         if (answer.status === 404 || answer.status === 405) say(missing, true);
         else if (text.startsWith("{") || !text) say("Not saved. Check the values and try again.", true);
@@ -301,7 +320,21 @@ async function send(method, url, body, missing) {
     return false;
 }
 
+// the secret code that Spring Security keeps in a cookie
+function csrfToken() {
+    const cookie = document.cookie.split("; ").find(c => c.startsWith("XSRF-TOKEN="));
+    return cookie ? decodeURIComponent(cookie.split("=")[1]) : "";
+}
+
 // ---------- 3. DRAW THE PAGE ----------
+function drawUser() {
+    get("who").textContent = user ? "Logged in as " + user : "";
+    get("login-link").textContent = user ? "Log out" : "Log in";
+    get("login-link").href = user ? "/logout" : "/login";
+    get("form").hidden = !user;
+    get("visitor-note").hidden = !!user;
+}
+
 function drawFacts() {
     get("count").textContent = all.length;
     get("tax").textContent = rupees(all.reduce((sum, e) => sum + (e.tax || 0), 0));
@@ -394,7 +427,7 @@ function drawSlip(e) {
             "Delete needs your Java method: @DeleteMapping(\"/expenses/{number}\")");
         if (done) load(); else drawSlips();
     };
-    paper.append(del);
+    if (user) paper.append(del);                          // visitors don’t see Delete
     slip.append(paper);
     return slip;
 }
