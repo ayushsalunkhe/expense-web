@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayush’s Khata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- 1. COLOURS: change these to change the whole look ---------- */
+:root {
+    --cloth: #a3162e;         /* red cloth of a bahi-khata */
+    --cloth-dark: #7d0f22;
+    --thread: #ffe9d6;        /* white stitching */
+    --desk: #e9edf2;          /* page background */
+    --slip: #ffffff;          /* paper of each parchi */
+    --ink: #1d2433;
+    --ink-soft: #596377;
+    --rule: #d5dce6;
+    --food: #d97706;
+    --travel: #2563c9;
+    --shopping: #a83fa0;
+    --general: #2f8a57;
+    --display: "Baloo 2", "Segoe UI", sans-serif;
+    --body: "Mukta", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    background: var(--desk);
+    color: var(--ink);
+    font: 400 17px/1.5 var(--body);
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #1d2433; outline-offset: 2px; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- 2. THE RED COVER ---------- */
+.cover {
+    background-color: var(--cloth);
+    background-image:
+        repeating-linear-gradient(0deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+    color: #fff;
+    padding: 18px 0 120px;
+}
+.stitch { border-top: 3px dashed var(--thread); opacity: .75; }
+.stitch + .stitch { margin-top: 7px; }
+
+.cover-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px 48px;
+    padding-top: 36px;
+}
+h1 { font: 700 26px/1.2 var(--display); margin: 0 0 12px; }
+.grand-label { margin: 0; color: var(--thread); }
+.grand {
+    font: 800 clamp(56px, 11vw, 112px)/1 var(--display);
+    margin: 0;
+    letter-spacing: -.02em;
+}
+.facts { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 0 0 10px; }
+.facts dt { color: var(--thread); }
+.facts dd { margin: 0; font: 700 24px/1.2 var(--display); }
+
+/* ---------- 3. ADD FORM AND CATEGORY BARS ---------- */
+.top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    margin-top: -84px;
+}
+.panel {
+    background: var(--slip);
+    border-radius: 6px;
+    padding: 24px;
+    box-shadow: 0 10px 28px rgba(29, 36, 51, .13);
+}
+h2 { font: 700 22px/1.2 var(--display); margin: 0 0 16px; }
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fields .wide { grid-column: 1 / -1; }
+label { display: block; font-weight: 500; color: var(--ink-soft); }
+input, select {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 2px;
+    padding: 8px 12px;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid #8a94a6;
+    border-radius: 5px;
+}
+.add {
+    min-height: 48px;
+    width: 100%;
+    border: 0;
+    border-radius: 5px;
+    background: var(--cloth);
+    color: #fff;
+    font-weight: 700;
+}
+.add:hover { background: var(--cloth-dark); }
+
+.message { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 5; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 12px 20px; border-radius: 5px; box-shadow: 0 8px 24px rgba(29, 36, 51, .25); background: #e2f3ea; color: #14573a; }
+.message.bad { background: #fde8ea; color: #86132a; }
+
+.bar-row {
+    display: block;
+    padding: 9px 10px;
+    margin: 0 -10px;
+    width: calc(100% + 20px);
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    text-align: left;
+}
+.bar-row:hover { background: #f2f5f9; }
+.bar-row[aria-pressed="true"] { background: #e6ebf2; }
+.bar-text { display: flex; justify-content: space-between; gap: 12px; }
+.bar-text b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar-text small { color: var(--ink-soft); font-size: 15px; font-weight: 400; }
+.track { display: block; height: 12px; margin-top: 4px; }
+.fill { display: block; height: 100%; min-width: 4px; border-radius: 0 4px 4px 0; transition: width .5s ease-out; }
+.hint { margin: 10px 0 0; color: var(--ink-soft); font-size: 15px; }
+
+/* ---------- 4. THE PARCHIS ---------- */
+.list-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin: 44px 0 18px;
+}
+.list-head h2 { margin: 0; font-size: 28px; }
+.list-tools { display: flex; gap: 10px; align-items: center; }
+.list-tools input { width: 260px; margin: 0; }
+.plain { min-height: 46px; padding: 0 14px; border: 1px solid #8a94a6; border-radius: 5px; background: #fff; white-space: nowrap; }
+
+.slips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 26px 22px;
+    padding: 0;
+    margin: 0 0 72px;
+    list-style: none;
+}
+.slip { filter: drop-shadow(0 5px 9px rgba(29, 36, 51, .14)); }
+.paper {
+    height: 100%;
+    padding: 18px 20px 28px;
+    background: var(--slip);
+    border-top: 6px solid var(--colour);
+    /* the torn bottom edge */
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+            mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+.slip-cat { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--colour); }
+.slip h3 { margin: 2px 0 12px; font: 700 23px/1.2 var(--display); overflow-wrap: anywhere; }
+.line { display: flex; justify-content: space-between; margin: 0; font-variant-numeric: tabular-nums; }
+.line.soft { color: var(--ink-soft); }
+.line.total { margin-top: 10px; padding-top: 10px; border-top: 2px dashed var(--rule); font-weight: 700; font-size: 20px; }
+.delete { min-height: 44px; margin: 6px 0 0 -10px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: #86132a; font-weight: 500; }
+.delete:hover, .delete.sure { background: #fde8ea; }
+
+.slip.new { animation: drop .45s ease-out; }
+@keyframes drop { from { transform: translateY(-28px) rotate(-3deg); opacity: 0; } }
+
+.empty { padding: 36px 0 90px; color: var(--ink-soft); font-size: 19px; }
+
+@media (max-width: 760px) {
+    .wrap { padding-left: 16px; padding-right: 16px; }
+    .top-row { grid-template-columns: minmax(0, 1fr); }
+    .list-tools { width: 100%; }
+    .list-tools input { flex: 1; width: auto; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="cover">
+    <div class="stitch"></div><div class="stitch"></div>
+    <div class="wrap cover-grid">
+        <div>
+            <h1>Ayush’s Khata</h1>
+            <p class="grand-label">Total spent</p>
+            <p class="grand" id="grand">₹0</p>
+        </div>
+        <dl class="facts">
+            <div><dt>Expenses</dt><dd id="count">0</dd></div>
+            <div><dt>Tax paid</dt><dd id="tax">₹0</dd></div>
+            <div><dt>Biggest</dt><dd id="biggest">None yet</dd></div>
+        </dl>
+    </div>
+</header>
+
+<main class="wrap">
+    <div class="top-row">
+        <section class="panel">
+            <h2>Add an expense</h2>
+            <form id="form">
+                <div class="fields">
+                    <label class="wide">Item
+                        <input name="name" required maxlength="60" autocomplete="off">
+                    </label>
+                    <label>Price (₹)
+                        <input name="price" type="number" step="any" required>
+                    </label>
+                    <label>Quantity
+                        <input name="qty" type="number" step="1" value="1" required>
+                    </label>
+                    <label class="wide">Category
+                        <select name="category">
+                            <option>Food</option>
+                            <option>Travel</option>
+                            <option>Shopping</option>
+                            <option>General</option>
+                        </select>
+                    </label>
+                    <button class="add wide">Add expense</button>
+                </div>
+            </form>
+            <p class="message" id="message" role="status" hidden></p>
+        </section>
+
+        <section class="panel">
+            <h2>Where the money went</h2>
+            <div id="bars"></div>
+            <p class="hint">Select a category to see only its expenses.</p>
+        </section>
+    </div>
+
+    <div class="list-head">
+        <h2 id="list-title">All expenses</h2>
+        <div class="list-tools">
+            <button class="plain" id="clear" hidden>Show all</button>
+            <input id="search" type="search" placeholder="Search by name" aria-label="Search expenses by name">
+        </div>
+    </div>
+    <ul class="slips" id="slips"></ul>
+    <p class="empty" id="empty" hidden></p>
+</main>
+
+<script>
+// ---------- 1. SETUP ----------
+const COLOURS = {
+    Food: "var(--food)", Travel: "var(--travel)",
+    Shopping: "var(--shopping)", General: "var(--general)"
+};
+const get = id => document.getElementById(id);
+const rupees = n => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+
+let all = [];             // every expense, from /expenses
+let category = "";        // the selected category, empty means all
+let newest = 0;           // number of the parchi that was just added
+let latestSearch = 0;     // so a slow old search can't replace a newer one
+
+// ---------- 2. TALK TO YOUR JAVA CODE ----------
+async function load() {
+    try {
+        const answer = await fetch("/expenses");          // runs allExpenses()
+        if (!answer.ok) throw new Error();
+        all = await answer.json();
+        all.forEach(e => e.number = e.id);
+        if (newest && all.length) newest = all[all.length - 1].id;
+        const total = await fetch("/grand-total");        // runs getGrandTotal()
+        if (!total.ok) throw new Error();
+        get("grand").textContent = rupees(await total.json());
+        drawFacts();
+        drawBars();
+        await drawSlips();
+    } catch (error) {
+        say("Can’t reach your Java app. Check that it’s running, then refresh the page.", true);
+    }
+}
+
+async function send(method, url, body, missing) {
+    try {
+        const answer = await fetch(url, { method, body });
+        const text = await answer.text();
+        if (answer.ok) { say(text); return true; }
+        if (answer.status === 404 || answer.status === 405) say(missing, true);
+        else if (text.startsWith("{") || !text) say("Not saved. Check the values and try again.", true);
+        else say(text, true);
+    } catch (error) {
+        say("Can’t reach your Java app. Check that it’s running.", true);
+    }
+    return false;
+}
+
+// ---------- 3. DRAW THE PAGE ----------
+function drawFacts() {
+    get("count").textContent = all.length;
+    get("tax").textContent = rupees(all.reduce((sum, e) => sum + (e.tax || 0), 0));
+    const big = all.reduce((a, b) => (!a || b.total > a.total ? b : a), null);
+    get("biggest").textContent = big ? big.name : "None yet";
+}
+
+function drawBars() {
+    const sums = {};
+    Object.keys(COLOURS).forEach(c => sums[c] = 0);
+    all.forEach(e => sums[e.category] = (sums[e.category] || 0) + e.total);
+    const max = Math.max(...Object.values(sums), 1);
+    const grand = Object.values(sums).reduce((a, b) => a + b, 0) || 1;
+
+    get("bars").replaceChildren(...Object.keys(sums).map(name => {
+        const row = make("button", "bar-row");
+        row.type = "button";
+        row.setAttribute("aria-pressed", category === name);
+        const text = make("span", "bar-text");
+        const amount = make("b", "", rupees(sums[name]) + " ");
+        amount.append(make("small", "", Math.round(sums[name] / grand * 100) + "%"));
+        text.append(make("span", "", name), amount);
+        const track = make("span", "track");
+        if (sums[name] > 0) {
+            const fill = make("span", "fill");
+            fill.style.width = sums[name] / max * 100 + "%";
+            fill.style.background = COLOURS[name] || COLOURS.General;
+            track.append(fill);
+        }
+        row.append(text, track);
+        row.onclick = () => { category = category === name ? "" : name; drawBars(); drawSlips(); };
+        return row;
+    }));
+}
+
+async function drawSlips() {
+    const word = get("search").value.trim();
+    const turn = ++latestSearch;
+    let list = all;
+
+    if (word) {
+        const answer = await fetch("/search?word=" + encodeURIComponent(word));   // runs search(word)
+        const found = answer.ok ? await answer.json() : [];
+        if (turn !== latestSearch) return;
+        // match the found expenses to the full list, to keep their numbers
+        let next = 0;
+        list = all.filter(e => {
+            const f = found[next];
+            const same = f && f.name === e.name && f.price === e.price && f.qty === e.qty && f.category === e.category;
+            if (same) next++;
+            return same;
+        });
+    }
+    if (category) list = list.filter(e => e.category === category);
+
+    get("list-title").textContent = category ? category + " expenses" : "All expenses";
+    get("clear").hidden = !category && !word;
+    get("slips").replaceChildren(...list.map(drawSlip));
+    get("empty").hidden = list.length > 0;
+    get("empty").textContent = all.length === 0
+        ? "Your khata is empty. Add your first expense above."
+        : "No expenses match. Try another word or choose Show all.";
+    newest = 0;
+}
+
+function drawSlip(e) {
+    const slip = make("li", e.number === newest ? "slip new" : "slip");
+    slip.style.setProperty("--colour", COLOURS[e.category] || COLOURS.General);
+    const paper = make("div", "paper");
+
+    const cat = make("div", "slip-cat");
+    cat.append(make("span", "dot"), make("span", "", e.category));
+    paper.append(cat, make("h3", "", e.name));
+    paper.append(line("line soft", rupees(e.price) + " × " + e.qty, rupees(e.price * e.qty)));
+    const extra = e.total - e.price * e.qty;
+    if (extra > 0.001) paper.append(line("line soft", e.tax ? "Tax" : "Extra charge", rupees(extra)));
+    paper.append(line("line total", "Total", rupees(e.total)));
+
+    const del = make("button", "delete", "Delete");
+    del.setAttribute("aria-label", "Delete " + e.name);
+    del.onclick = async () => {
+        if (!del.classList.contains("sure")) {            // first click only asks
+            del.classList.add("sure");
+            del.textContent = "Click again to delete";
+            del.setAttribute("aria-label", "Click again to delete " + e.name);
+            return;
+        }
+        del.disabled = true;
+        const done = await send("DELETE", "/expenses/" + e.number, undefined,
+            "Delete needs your Java method: @DeleteMapping(\"/expenses/{number}\")");
+        if (done) load(); else drawSlips();
+    };
+    paper.append(del);
+    slip.append(paper);
+    return slip;
+}
+
+// ---------- 4. SMALL HELPERS ----------
+function make(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+}
+function line(className, left, right) {
+    const p = make("p", className);
+    p.append(make("span", "", left), make("span", "", right));
+    return p;
+}
+function say(text, bad) {
+    const box = get("message");
+    box.textContent = text;
+    box.className = bad ? "message bad" : "message";
+    box.hidden = false;
+    clearTimeout(say.timer);
+    say.timer = setTimeout(() => box.hidden = true, 7000);
+}
+
+// ---------- 5. BUTTONS AND SEARCH BOX ----------
+get("form").onsubmit = async event => {
+    event.preventDefault();
+    const button = event.target.querySelector(".add");
+    button.disabled = true;
+    const done = await send("POST", "/expenses", new URLSearchParams(new FormData(event.target)),
+        "Add needs your Java method: @PostMapping(\"/expenses\")");
+    button.disabled = false;
+    if (done) {
+        event.target.reset();
+        newest = all.length + 1;
+        load();
+    }
+};
+get("search").oninput = drawSlips;
+get("clear").onclick = () => { category = ""; get("search").value = ""; drawBars(); drawSlips(); };
+
+load();
+</script>
+</body>
+</html>
